@@ -186,8 +186,8 @@ class Entity(metaclass=MetaEntity):
         return cls._DS_API.find_pd(args, **kwargs)
 
     @classmethod
-    def insert(cls, data_: DataType = {}, **kwargs):
-        return cls._DS_API.insert(dict(data_, **kwargs))
+    def insert(cls, data_: DataType = {}, _method='ignore', **kwargs):
+        return cls._DS_API.insert(dict(data_, **kwargs), _method=_method)
 
     @classmethod
     def insert_many(cls, data: LstDataType, **kwargs):

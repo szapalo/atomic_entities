@@ -1,9 +1,13 @@
 
 import typing
 from sqlalchemy import (
-    select, update, delete, MappingResult, not_, and_, or_,
+    select, MappingResult, not_, and_, or_,
 )
+
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
+from psycopg.errors import UniqueViolation
+
 from .. import utils
 from ..utils import RelationalExpr, LogicalExpr, BooleanOps, LogicalOps, Field
 import pandas as pd
@@ -221,19 +225,22 @@ class SQLAPI:
         ).values(**kwargs)
         cls._execute_write(stmt)
 
-
     @classmethod
-    def insert(cls, data : dict|typing.List[dict] = {}):
+    def insert(cls, data : dict|typing.List[dict] = {}, _method="ignore"):
         stmt = cls._insert_table.values(data)
-        result = cls._execute_write(stmt)
-        return result.inserted_primary_key[0] # e.g. (123,)[0]
+        try:
+            result = cls._execute_write(stmt)
+            return result.inserted_primary_key[0]
+        except IntegrityError as e:
+            if _method != "ignore" or not isinstance(e.orig, UniqueViolation):
+                raise
+            return None
 
     @classmethod
     def insert_many(cls, data : typing.List[dict] = []):
         cursor = cls._execute_write(cls._insert_table, data)
         # tuple of primary keys: e.g. ((111,),(112,),(113,))
-        return [row[0] for row in cursor.inserted_primary_key_rows] 
-        
+        return [row[0] for row in cursor.inserted_primary_key_rows]
 
     @classmethod
     def delete(cls, exprs: list=[], filters: dict = {}):

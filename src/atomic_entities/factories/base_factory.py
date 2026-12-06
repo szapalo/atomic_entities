@@ -83,7 +83,7 @@ class EntityFactory:
     def __init__(self, name: str, entity_config: dict, factory: Factory):
         self.name = name
         self.config = entity_config
-        self._entities_factory = factory
+        self._parent_factory = factory
         self.entity_cls = None
 
     def get_entities(self):

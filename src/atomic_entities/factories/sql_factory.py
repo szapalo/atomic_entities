@@ -13,6 +13,7 @@ from sqlalchemy import (
     create_engine, Engine, MetaData, Table, Column, MappingResult,
     Integer, String, select, update, insert, delete
 )
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from . import base_factory
 from ..api import sql_entity
@@ -57,7 +58,11 @@ class SQLEntityFactory(base_factory.EntityFactory):
         APIClass._engine_ = self.engine
         APIClass._select_table = select(self.table)
         APIClass._update_table = update(self.table)
-        APIClass._insert_table = insert(self.table)
+        APIClass._insert_table = (
+            pg_insert(self.table) 
+            if self._parent_factory.config.get('datasource')=='PostgreSQL' 
+            else insert(self.table)
+        ) 
         APIClass._delete_table = delete(self.table)
 
         select_keys = self.get_select_keys()
