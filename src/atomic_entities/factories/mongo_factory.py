@@ -15,7 +15,7 @@ class MongoEntityFactory(base_factory.EntityFactory):
         
         self.collection = entities_factory.database.get_collection(collection_name)
         if not "primary_key" in config:
-            config['primary_key'] = "_id"
+            config["primary_key"] = "_id"
 
     def _build_api(self):
         class APIClass(mongo_entity.MongoAPI):

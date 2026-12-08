@@ -76,7 +76,7 @@ class EntityCollection:
         return self._entities
     
     def update(self, data: DataType):
-        id_field = self._entity_cls._primary_key
+        id_field = self._entity_cls._primary_field
         id_name = id_field.name
         expr = id_field.in_([d[id_name] for d in self.data])
         self._entity_cls._DS_API.update(expr, data)
@@ -96,13 +96,13 @@ class Entity(metaclass=MetaEntity):
     
     _collection_cls = EntityCollection
     _DS_API = None
-    _primary_key: utils.Field = None # Field
+    _primary_field: utils.Field = None # Field
     _all_keys : List[str] = None #
     field_map : FieldMap = None 
 
     def __init__(self, data: DataType, **kwargs):
         self._data = data
-        self.id_ = data[self._primary_key.name]
+        self.id_ = data[self._primary_field.name]
 
     def __str__(self) -> str:
         return "{entity_type}(id={id})".format(
@@ -133,7 +133,7 @@ class Entity(metaclass=MetaEntity):
 
     def commit(self) -> None:
         new_data = self._data.copy()
-        del new_data[self._primary_key.name]
+        del new_data[self._primary_field.name]
         self.update(new_data)
 
     def refresh(self) -> DataType:
@@ -156,12 +156,12 @@ class Entity(metaclass=MetaEntity):
 
     @classmethod
     def find_by_id(cls, id):
-        result = cls._DS_API.find_one((cls._primary_key == id,))
+        result = cls._DS_API.find_one((cls._primary_field == id,))
         return cls(result) if result else None
 
     @classmethod
     def find_by_ids(cls, id_lst : LstAny) -> EntityCollection:
-        return cls.find(cls._primary_key.in_(id_lst))
+        return cls.find(cls._primary_field.in_(id_lst))
 
     @classmethod
     def find_by_key(cls, key):
@@ -186,13 +186,17 @@ class Entity(metaclass=MetaEntity):
         return cls._DS_API.find_pd(args, **kwargs)
 
     @classmethod
-    def insert(cls, data_: DataType = {}, _method='ignore', **kwargs):
-        return cls._DS_API.insert(dict(data_, **kwargs), _method=_method)
+    def insert(cls, data_: DataType = {}, on_conflict=None, **kwargs):
+        return cls._DS_API.insert(
+            dict(data_, **kwargs), 
+            on_conflict=on_conflict
+        )
 
     @classmethod
-    def insert_many(cls, data: LstDataType, **kwargs):
+    def insert_many(cls, data: LstDataType, on_conflict=None, **kwargs):
         return cls._DS_API.insert_many(
-            [dict(d, **kwargs) for d in data]
+            [dict(d, **kwargs) for d in data],
+            on_conflict=on_conflict
         )
     
     @classmethod
@@ -201,7 +205,7 @@ class Entity(metaclass=MetaEntity):
     # ------------------ Hybrid Methods ----------------------------------------
     
     def _self_update(self, data):
-        self._cls_update((self._primary_key == self.id_,), data) 
+        self._cls_update((self._primary_field == self.id_,), data) 
         self._data.update(data)
         return data
 

@@ -30,7 +30,6 @@ class Factory:
 
 
     def init_entity_factories(self) -> "EntityFactory":
-        print("init_entity_factories")
         config_entities = self.config['entities']
         entity_factories = []
         for entity_name, entity_config in config_entities.items():
@@ -54,7 +53,6 @@ class Factory:
                     'Config does not specify "table_name" \
                     for entity "{}"'.format(entity_name)
                 )
-        print("entity_factories ={}".format(entity_factories))
         return entity_factories
 
     def build_entities(self):
@@ -106,7 +104,6 @@ class EntityFactory:
                 def link_method(self):
                     value = self[src_key]
                     if not isinstance(value, _ITER_TYPES): value = [value]
-                    print(value)
                     return tgt_cls.find(tgt_field.in_(value))
             case _:
                 def link_method(self):
@@ -122,7 +119,7 @@ class EntityFactory:
         keys = self.config['base_fields']
         if keys == "*":
             return keys
-        primary_key = self.config.get('primary_key')
+        primary_key = self.config.get("primary_key")
         if primary_key and primary_key not in keys:
             keys.append(primary_key)
         return keys
@@ -139,7 +136,7 @@ class EntityFactory:
 
         EntityClass.__name__ = EntityClass.__qualname__ = self.name
         EntityClass._base_fields = base_fields
-        EntityClass._primary_key = Field(self.entity_cls,
+        EntityClass._primary_field = Field(self.entity_cls,
                                          self.config["primary_key"])
 
     def _set_field_map(self):
@@ -164,7 +161,6 @@ class EntityFactory:
 
     def _build_property(self, prop_name, key):
 
-            print("Set prop : {} -> {}".format(prop_name, key) )
             prop_method = property(
                 fget = lambda self: self._data[key],
                 fset = lambda self,v: self._data.__setitem__(key, v)

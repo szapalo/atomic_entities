@@ -58,6 +58,7 @@ class SQLEntityFactory(base_factory.EntityFactory):
         APIClass._engine_ = self.engine
         APIClass._select_table = select(self.table)
         APIClass._update_table = update(self.table)
+        APIClass._primary_key = self.table.primary_key.columns.keys()
         APIClass._insert_table = (
             pg_insert(self.table) 
             if self._parent_factory.config.get('datasource')=='PostgreSQL' 

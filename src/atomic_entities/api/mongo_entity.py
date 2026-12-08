@@ -14,7 +14,7 @@ class MongoAPI:
         # 'field_name' : 1 # 1 to inclue, 0 to exclude
         # '_id': 1 # ID is included by default
     }
-    # _primary_key = Field("_id")
+    # _primary_field = Field("_id")
     _id_fields = ["_id"]
 
     @classmethod

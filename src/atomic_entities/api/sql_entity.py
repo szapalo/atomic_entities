@@ -1,5 +1,6 @@
 
 import typing
+from typing import Literal
 from sqlalchemy import (
     select, MappingResult, not_, and_, or_,
 )
@@ -37,6 +38,7 @@ class SQLAPI:
     _update_table = None
     _insert_table = None
     _delete_table = None
+    _primary_key = None
 
     ## TODO :: ADD primary columns ! for insert + insert_many
     @classmethod
@@ -226,21 +228,34 @@ class SQLAPI:
         cls._execute_write(stmt)
 
     @classmethod
-    def insert(cls, data : dict|typing.List[dict] = {}, _method="ignore"):
+    def insert(cls, data: dict = {}, 
+               on_conflict: Literal["pk","ignore", None] = None, ):
         stmt = cls._insert_table.values(data)
+        if on_conflict == "pk":
+            stmt = stmt.on_conflict_do_nothing()
+
         try:
-            result = cls._execute_write(stmt)
-            return result.inserted_primary_key[0]
+            result = cls._execute_write(stmt).inserted_primary_key
         except IntegrityError as e:
-            if _method != "ignore" or not isinstance(e.orig, UniqueViolation):
+            if on_conflict != "ignore" or not isinstance(e.orig, UniqueViolation):
                 raise
             return None
 
+        return result[0] if len(cls._primary_key) == 1 else result
+
+
     @classmethod
-    def insert_many(cls, data : typing.List[dict] = []):
-        cursor = cls._execute_write(cls._insert_table, data)
+    def insert_many(cls, data: typing.List[dict] = [], 
+                    on_conflict: Literal['pk',None] = None):
+        stmt = cls._insert_table
+        if on_conflict == "pk":
+            stmt = stmt.on_conflict_do_nothing()
+        pk_rows = cls._execute_write(stmt, data).inserted_primary_key_rows
         # tuple of primary keys: e.g. ((111,),(112,),(113,))
-        return [row[0] for row in cursor.inserted_primary_key_rows]
+        return (
+            [r[0] for r in pk_rows] 
+            if len(cls._primary_key) == 1 else pk_rows
+        )
 
     @classmethod
     def delete(cls, exprs: list=[], filters: dict = {}):
