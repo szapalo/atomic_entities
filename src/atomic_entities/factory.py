@@ -2,7 +2,9 @@
 import os
 import json
 import yaml
+from typing import Mapping
 
+from .api.base_entity import Entity, EntityCollection
 from .factories import sql_factory, mongo_factory
 from .utils import Dict
 
@@ -28,8 +30,8 @@ _config_input_err = Exception(
 class Factory:
     def __init__(self, config=None):
         self.ds_factories = []
-        self.entities_map = Dict()
-        self.collections_map = Dict()
+        self.entities_map: Mapping[str,Entity] = Dict()
+        self.collections_map: Mapping[str,EntityCollection] = Dict()
         if not config:
             config = os.environ[ENV_CONFIG]
         if isinstance(config,str):
@@ -95,7 +97,7 @@ class Factory:
             for entity in ds_factory.get_entities()
         }
 
-    def get_entity(self, entity_name):
+    def get_entity(self, entity_name) -> Entity:
         return self.entities_map[entity_name]
 
 

@@ -229,26 +229,19 @@ class SQLAPI:
 
     @classmethod
     def insert(cls, data: dict = {}, 
-               on_conflict: Literal["pk","ignore", None] = None, ):
+               ignore_conflict: bool = False):
         stmt = cls._insert_table.values(data)
-        if on_conflict == "pk":
+        if ignore_conflict:
             stmt = stmt.on_conflict_do_nothing()
-
-        try:
-            result = cls._execute_write(stmt).inserted_primary_key
-        except IntegrityError as e:
-            if on_conflict != "ignore" or not isinstance(e.orig, UniqueViolation):
-                raise
-            return None
-
-        return result[0] if len(cls._primary_key) == 1 else result
+        result = cls._execute_write(stmt).inserted_primary_key
+        return result[0] if result and len(cls._primary_key) == 1 else result
 
 
     @classmethod
     def insert_many(cls, data: typing.List[dict] = [], 
-                    on_conflict: Literal['pk',None] = None):
+                    ignore_conflict: bool = False):
         stmt = cls._insert_table
-        if on_conflict == "pk":
+        if ignore_conflict:
             stmt = stmt.on_conflict_do_nothing()
         pk_rows = cls._execute_write(stmt, data).inserted_primary_key_rows
         # tuple of primary keys: e.g. ((111,),(112,),(113,))
