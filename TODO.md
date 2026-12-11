@@ -1,3 +1,6 @@
+FIX: 
+ - Find() returns None if list is empty. Make it return EntityCOllection with []
+ - find(field.in_([None])) does not work. it returns None!
 # 
 - Tuple Primary key (more than one field)
 - Remove redundant "entity_links" in config, and rely on "target_entity" in "link_properties" 

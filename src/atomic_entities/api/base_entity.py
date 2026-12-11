@@ -186,17 +186,17 @@ class Entity(metaclass=MetaEntity):
         return cls._DS_API.find_pd(args, **kwargs)
 
     @classmethod
-    def insert(cls, data_: DataType = {}, on_conflict=None, **kwargs):
+    def insert(cls, data_: DataType = {}, ignore_conflict=None, **kwargs):
         return cls._DS_API.insert(
             dict(data_, **kwargs), 
-            on_conflict=on_conflict
+            ignore_conflict=ignore_conflict
         )
 
     @classmethod
-    def insert_many(cls, data: LstDataType, on_conflict=None, **kwargs):
+    def insert_many(cls, data: LstDataType, ignore_conflict=None, **kwargs):
         return cls._DS_API.insert_many(
             [dict(d, **kwargs) for d in data],
-            on_conflict=on_conflict
+            ignore_conflict=ignore_conflict
         )
     
     @classmethod
